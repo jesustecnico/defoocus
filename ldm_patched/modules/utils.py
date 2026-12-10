@@ -19,7 +19,10 @@ def load_torch_file(ckpt, safe_load=False, device=None):
         if safe_load:
             pl_sd = torch.load(ckpt, map_location=device, weights_only=True)
         else:
-            pl_sd = torch.load(ckpt, map_location=device, pickle_module=ldm_patched.modules.checkpoint_pickle)
+            load_kwargs = {"map_location": device, "pickle_module": ldm_patched.modules.checkpoint_pickle}
+            if 'weights_only' in torch.load.__code__.co_varnames:
+                load_kwargs["weights_only"] = False
+            pl_sd = torch.load(ckpt, **load_kwargs)
         if "global_step" in pl_sd:
             print(f"Global Step: {pl_sd['global_step']}")
         if "state_dict" in pl_sd:
